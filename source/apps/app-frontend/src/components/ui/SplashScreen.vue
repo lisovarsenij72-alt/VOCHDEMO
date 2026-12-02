@@ -3,10 +3,9 @@
 		<div v-if="!doneLoading" class="splash-screen" :class="`${theme.active}-mode`">
 			<video
 				v-if="introStarted && !introFailed"
+				ref="introVideo"
 				class="splash-video"
 				src="/vochdemo-intro.mp4"
-				autoplay
-				muted
 				playsinline
 				@ended="finishIntro"
 				@error="finishIntro"
@@ -72,6 +71,7 @@ const mountedAt = Date.now()
 const introStarted = customization.videoIntro
 const introVisible = ref(introStarted)
 const introFailed = ref(false)
+const introVideo = ref(null)
 let introTimeout
 function finishIntro(event) {
 	clearTimeout(introTimeout)
@@ -82,8 +82,25 @@ function finishIntro(event) {
 const loading = injectLoadingState()
 onMounted(() => {
 	debugStartup('Splash mounted')
-	if (introStarted) introTimeout = setTimeout(finishIntro, 8_000)
-	else playLauncherSound(customization.splashSound)
+	if (!introStarted) {
+		playLauncherSound(customization.splashSound)
+		return
+	}
+	introTimeout = setTimeout(finishIntro, 8_000)
+	const video = introVideo.value
+	if (!video) {
+		finishIntro()
+		return
+	}
+	video.play().catch((error) => {
+		if (!introVisible.value) return
+		if (error.name !== 'NotAllowedError') {
+			finishIntro()
+			return
+		}
+		video.muted = true
+		return video.play().catch(() => finishIntro())
+	})
 })
 onUnmounted(() => clearTimeout(introTimeout))
 
@@ -141,7 +158,7 @@ useAppEvent('loading', (e) => {
 	inset: 0;
 	width: 100%;
 	height: 100%;
-	object-fit: contain;
+	object-fit: cover;
 	background: #000;
 }
 
@@ -161,7 +178,7 @@ useAppEvent('loading', (e) => {
 }
 
 .splash-fade-leave-active {
-	transition: opacity 0.3s ease-in-out;
+	transition: opacity 0.55s cubic-bezier(0.25, 0.65, 0.35, 1);
 }
 
 .splash-fade-leave-to {
