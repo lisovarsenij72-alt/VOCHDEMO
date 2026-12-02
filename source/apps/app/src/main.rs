@@ -17,6 +17,8 @@ mod api;
 use windows_shortcuts::register_launcher_accelerators;
 #[cfg(target_os = "windows")]
 mod windows_shortcuts;
+#[cfg(target_os = "windows")]
+mod windows_webview_pause;
 
 #[cfg(target_os = "macos")]
 mod macos;
@@ -189,16 +191,22 @@ fn main() {
 
     builder = builder
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if let Some(win) = app.get_window("main") {
+                #[cfg(target_os = "windows")]
+                if win.is_minimized().unwrap_or(false)
+                    && let Err(error) = win.unminimize()
+                {
+                    tracing::warn!(%error, "Could not restore the launcher window");
+                }
+                let _ = win.set_focus();
+            }
+
             if let Some(payload) = args.get(1) {
                 tracing::info!("Handling command-line deep link");
                 let payload = payload.clone();
                 tauri::async_runtime::spawn(api::utils::handle_command(
                     payload,
                 ));
-            }
-
-            if let Some(win) = app.get_window("main") {
-                let _ = win.set_focus();
             }
         }))
         .plugin(tauri_plugin_http::init())
@@ -318,6 +326,11 @@ fn main() {
             #[cfg(target_os = "windows")]
             if let Some(window) = app.get_webview_window("main") {
                 register_launcher_accelerators(&window)?;
+                if let Err(error) =
+                    windows_webview_pause::pause_minimized_webview(&window)
+                {
+                    tracing::warn!(%error, "Could not enable launcher webview suspension");
+                }
             }
 
             Ok(())
