@@ -4,7 +4,7 @@ import { defineMessages, IconButton, useVIntl } from '@modrinth/ui'
 import { useRouter } from 'vue-router'
 
 import AppActionBar from './action-bar.vue'
-import { headSound, playLauncherSound } from '@/features/settings/display/launcher-customization'
+import { playHeadPhrase } from '@/features/settings/display/launcher-customization'
 import Breadcrumbs from './breadcrumbs.vue'
 import WindowControls from './window-controls.vue'
 
@@ -41,7 +41,7 @@ const messages = defineMessages({
 					type="button"
 					class="pointer-events-auto cursor-pointer border-0 bg-transparent p-0"
 					aria-label="Голос WEAK_L"
-					@click="playLauncherSound(headSound)"
+					@click="playHeadPhrase"
 				>
 					<img
 						src="/vochdemo.png"

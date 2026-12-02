@@ -1,23 +1,35 @@
 <template>
 	<Transition name="splash-fade" @after-leave="onAfterLeave">
 		<div v-if="!doneLoading" class="splash-screen" :class="`${theme.active}-mode`">
-			<div class="app-logo-wrapper" data-tauri-drag-region>
-				<div class="app-logo" :data-motion="customization.splashMotion">
-					{{ appearance.splashTitle || defaultSplashTitle }}
+			<video
+				v-if="introStarted && !introFailed"
+				class="splash-video"
+				src="/vochdemo-intro.mp4"
+				autoplay
+				muted
+				playsinline
+				@ended="finishIntro"
+				@error="finishIntro"
+			/>
+			<template v-else-if="!introStarted || introFailed">
+				<div class="app-logo-wrapper" data-tauri-drag-region>
+					<div class="app-logo" :data-motion="customization.splashMotion">
+						{{ appearance.splashTitle || defaultSplashTitle }}
+					</div>
+					<ProgressBar class="loading-bar" :progress="progress" />
+					<span v-if="message" class="text-secondary">{{ message }}</span>
 				</div>
-				<ProgressBar class="loading-bar" :progress="progress" />
-				<span v-if="message" class="text-secondary">{{ message }}</span>
-			</div>
-			<div class="gradient-bg" data-tauri-drag-region></div>
-			<div class="cube-bg"></div>
-			<div class="base-bg"></div>
+				<div class="gradient-bg" data-tauri-drag-region></div>
+				<div class="cube-bg"></div>
+				<div class="base-bg"></div>
+			</template>
 		</div>
 	</Transition>
 </template>
 
 <script setup>
 import { defineMessages, injectLoadingState, useVIntl } from '@modrinth/ui'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import { useAppEvent } from '@/composables/use-app-event'
@@ -57,12 +69,23 @@ const message = computed(() =>
 )
 
 const mountedAt = Date.now()
+const introStarted = customization.videoIntro
+const introVisible = ref(introStarted)
+const introFailed = ref(false)
+let introTimeout
+function finishIntro(event) {
+	clearTimeout(introTimeout)
+	introFailed.value = event?.type !== 'ended'
+	introVisible.value = false
+}
 
 const loading = injectLoadingState()
 onMounted(() => {
 	debugStartup('Splash mounted')
-	playLauncherSound(customization.splashSound)
+	if (introStarted) introTimeout = setTimeout(finishIntro, 8_000)
+	else playLauncherSound(customization.splashSound)
 })
+onUnmounted(() => clearTimeout(introTimeout))
 
 function onAfterLeave() {
 	debugStartup('Splash fade completed', { displayedMs: Date.now() - mountedAt })
@@ -70,8 +93,8 @@ function onAfterLeave() {
 }
 
 watch(
-	[loading.barEnabled, loading.pending],
-	([barEnabled, pending], _, onCleanup) => {
+	[loading.barEnabled, loading.pending, introVisible],
+	([barEnabled, pending, introPlaying], _, onCleanup) => {
 		debugStartup('Splash loading state changed', { barEnabled, pending })
 		if (barEnabled) {
 			return
@@ -87,8 +110,9 @@ watch(
 			return
 		}
 
+		if (introPlaying) return
 		const elapsed = Date.now() - mountedAt
-		const delay = Math.max(0, customization.splashDuration - elapsed)
+		const delay = introStarted ? 0 : Math.max(0, customization.splashDuration - elapsed)
 		debugStartup('Splash dismissal scheduled', { delayMs: delay, displayedMs: elapsed })
 
 		const timer = setTimeout(() => {
@@ -112,6 +136,18 @@ useAppEvent('loading', (e) => {
 </script>
 
 <style scoped lang="scss">
+.splash-video {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	background: #000;
+}
+
+.splash-screen:has(.splash-video) {
+	background: #000;
+}
 .splash-screen {
 	position: fixed;
 	inset: 0;

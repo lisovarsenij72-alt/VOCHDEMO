@@ -21,6 +21,7 @@ export const cursors = {
 export type InstanceLook = {
 	icon?: string
 	cover?: string
+	background?: string
 	font?: string
 	fontFile?: string
 	accent?: string
@@ -36,6 +37,8 @@ type Customization = {
 	splashMotion: 'fade' | 'lift' | 'none'
 	splashSound: string
 	splashDuration: number
+	videoIntro: boolean
+	seasonEffect: 'auto' | 'winter' | 'autumn' | 'off'
 	motion: 'system' | 'fast' | 'slow' | 'off'
 	cursor: string
 	cursorMode: keyof typeof cursors
@@ -59,6 +62,8 @@ const defaults: Customization = {
 	splashMotion: 'lift',
 	splashSound: '',
 	splashDuration: 500,
+	videoIntro: true,
+	seasonEffect: 'auto',
 	motion: 'system',
 	cursor: '',
 	cursorMode: 'system',
@@ -119,13 +124,13 @@ export function getProfileFont(id: string) {
 		? look.font
 		: undefined
 }
-const customVoice = import.meta.glob<string>('./voice.ogg', {
-	eager: true,
-	import: 'default',
-	query: '?url',
-})
-export const headSound = customVoice['./voice.ogg'] ?? ''
+export const headSound = '/vochdemo-phrase-1.ogg'
 let playing: HTMLAudioElement | undefined
+let nextPhrase = 1
+export function playHeadPhrase() {
+	playLauncherSound(`/vochdemo-phrase-${nextPhrase}.ogg`)
+	nextPhrase = (nextPhrase % 4) + 1
+}
 export function playLauncherSound(source: string, volume = 100) {
 	if (!source) return
 	playing?.pause()

@@ -99,6 +99,7 @@ async function loadAsset(
 	field:
 		| 'icon'
 		| 'cover'
+		| 'background'
 		| 'wallpaper'
 		| 'splashPhoto'
 		| 'sound'
@@ -116,7 +117,9 @@ async function loadAsset(
 	try {
 		const soundEvent = Object.hasOwn(soundEvents, field) ? (field as SoundEvent) : undefined
 		const value =
-			field === 'splashPhoto' || (field === 'wallpaper' && window === 'splash')
+			field === 'background' ||
+			field === 'splashPhoto' ||
+			(field === 'wallpaper' && window === 'splash')
 				? await readSplashPhoto(file)
 				: await readThemeFile(
 						file,
@@ -129,7 +132,10 @@ async function loadAsset(
 			customization.cursorMode = 'custom'
 		} else if (field === 'splashPhoto') setThemeAsset(customization.wallpapers, 'splash', value)
 		else if (field === 'wallpaper') setThemeAsset(customization.wallpapers, window, value)
-		else if (instance && (field === 'icon' || field === 'cover' || field === 'fontFile'))
+		else if (
+			instance &&
+			(field === 'icon' || field === 'cover' || field === 'background' || field === 'fontFile')
+		)
 			setThemeAsset(instance, field, value)
 	} catch (reason) {
 		error.value = String(reason instanceof Error ? reason.message : reason)
@@ -174,6 +180,15 @@ async function loadAsset(
 
 		<section class="grid gap-2 rounded-lg bg-bg-raised p-4">
 			<h3 class="m-0">Курсор и анимации</h3>
+			<label>
+				Сезонные эффекты
+				<select v-model="customization.seasonEffect">
+					<option value="auto">По календарю</option>
+					<option value="winter">Снег</option>
+					<option value="autumn">Осенние листья</option>
+					<option value="off">Выключены</option>
+				</select>
+			</label>
 			<label>
 				Курсор
 				<select v-model="customization.cursorMode">
@@ -370,6 +385,20 @@ async function loadAsset(
 				>
 				<label>Акцент <input v-model="look.accent" type="color" /></label>
 				<div class="flex flex-wrap gap-2">
+					<label class="btn cursor-pointer">
+						Фон сборки
+						<input
+							class="sr-only"
+							type="file"
+							accept="image/png,image/jpeg,image/webp"
+							@change="loadAsset($event, 'background')"
+						/>
+					</label>
+					<button v-if="look.background" class="btn" type="button" @click="delete look.background">
+						Сбросить фон
+					</button>
+				</div>
+				<div class="flex flex-wrap gap-2">
 					<label class="btn cursor-pointer"
 						>Иконка
 						<input
@@ -394,6 +423,7 @@ async function loadAsset(
 		</section>
 		<section class="grid gap-2 rounded-lg bg-bg-raised p-4">
 			<h3 class="m-0">Заставка</h3>
+			<label><input v-model="customization.videoIntro" type="checkbox" /> Видео при запуске</label>
 			<img
 				v-if="customization.wallpapers.splash"
 				:src="customization.wallpapers.splash"
@@ -443,7 +473,7 @@ async function loadAsset(
 					>Свой звук
 					<input class="sr-only" type="file" accept="audio/*" @change="loadAsset($event, 'sound')"
 				/></label>
-				<button v-if="headSound" class="btn" type="button" @click="customization.splashSound = headSound">
+				<button class="btn" type="button" @click="customization.splashSound = headSound">
 					Голос WEAK_L
 				</button>
 				<button

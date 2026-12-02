@@ -187,6 +187,7 @@ import { setupAuthProvider } from '@/providers/setup/auth'
 import { setupAppUserPreferencesProvider } from '@/providers/setup/user-preferences.ts'
 import { createBreadcrumbManager, provideBreadcrumbManager } from '@/shared/breadcrumbs'
 import { appMessages } from '@/utils/app-messages'
+import SeasonalEffects from '@/app/runtime/seasonal-effects.vue'
 
 import { AppNotificationManager } from './providers/app-notifications'
 import { AppPopupNotificationManager } from './providers/app-popup-notifications'
@@ -203,7 +204,7 @@ const runningTheme = computed(() => {
 	const look = customization.looks[id]
 	if (!look) return {}
 	return {
-		'--voch-instance-cover': imageLayer(look.cover),
+		'--voch-instance-cover': imageLayer(look.background ?? look.cover),
 		'--color-brand': /^#[0-9a-f]{6}$/i.test(look.accent ?? '') ? look.accent : undefined,
 		fontFamily: getProfileFont(id),
 	}
@@ -1827,6 +1828,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			'disable-advanced-rendering': !appTheme.advancedRendering,
 		}"
 	>
+		<SeasonalEffects />
 		<div class="app-viewport flex-grow router-view" :style="runningTheme">
 			<div
 				class="loading-indicator-container h-8 fixed z-50 pointer-events-none"

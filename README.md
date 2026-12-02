@@ -1,6 +1,6 @@
 # ВОЧ ДЕМО
 
-ВОЧ ДЕМО — самостоятельная сборка лаунчера Minecraft на основе Modrinth App. В этом репозитории опубликованы исходники изменений версии **1.6.2** и сценарий NSIS для установщика Windows.
+ВОЧ ДЕМО — самостоятельная сборка лаунчера Minecraft на основе Modrinth App. В этом репозитории опубликованы исходники изменений версии **1.7.0** и сценарий NSIS для установщика Windows.
 
 ## Подготовка исходников
 
@@ -20,11 +20,11 @@ pnpm -C apps/app-frontend build
 cargo build --locked --release -p theseus_gui
 ```
 
-Чтобы добавить свой звук головы, сохрани OGG-файл как `checkout/apps/app-frontend/src/features/settings/display/voice.ogg`. Боковая лента поддерживает свои изображения в `checkout/apps/app-frontend/src/features/memes/images/`.
+Видео заставки и четыре фразы WEAK_L находятся в `source/apps/app-frontend/public/`. Для боковой ленты можно добавить свои изображения в `checkout/apps/app-frontend/src/features/memes/images/`.
 
 ## Установщик 1.5
 
-Сценарий NSIS упаковывает готовый `VOCHDEMO.exe` указанной версии. Для сборки установщика 1.5.0 используй сохранённый EXE 1.5.0; дерево исходников этого репозитория собирает 1.6.2.
+Сценарий NSIS упаковывает готовый `VOCHDEMO.exe` указанной версии. Для сборки установщика 1.5.0 используй сохранённый EXE 1.5.0; дерево исходников этого репозитория собирает 1.7.0.
 
 ```powershell
 makensis /INPUTCHARSET UTF8 "/DVERSION=1.5.0" "/DPAYLOAD=C:\path\VOCHDEMO.exe" "/DOUTPUT=C:\path\VOCHDEMO-1.5.0-Setup-x64.exe" .\source\apps\app\installer\vochdemo.nsi
