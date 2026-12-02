@@ -2,8 +2,6 @@ import { reactive, ref, watch } from 'vue'
 
 import type { LaunchPreset } from '@/helpers/instance'
 
-import type { PerformanceChanges } from './game-performance'
-
 export type PresetName = 'FPS' | 'Запись' | 'Шейдеры'
 export type SavedSnapshot = {
 	id: string
@@ -27,16 +25,9 @@ type LibraryState = {
 	tags: Record<string, string[]>
 	presets: Record<string, Partial<Record<PresetName, LaunchPreset>>>
 	snapshots: SavedSnapshot[]
-	performanceBackups: Record<string, PerformanceChanges>
 }
 
-const empty: LibraryState = {
-	compact: false,
-	tags: {},
-	presets: {},
-	snapshots: [],
-	performanceBackups: {},
-}
+const empty: LibraryState = { compact: false, tags: {}, presets: {}, snapshots: [] }
 
 function readState(): LibraryState {
 	try {
@@ -50,11 +41,7 @@ function readState(): LibraryState {
 export const launcherLibrary = reactive(readState())
 export const searchRequest = ref(0)
 
-export function saveLibraryState() {
-	localStorage.setItem(storageKey, JSON.stringify(launcherLibrary))
-}
-
-watch(launcherLibrary, saveLibraryState)
+watch(launcherLibrary, (value) => localStorage.setItem(storageKey, JSON.stringify(value)))
 
 export function getPreset(instanceId: string, name: PresetName): LaunchPreset {
 	return launcherLibrary.presets[instanceId]?.[name] ?? defaults[name]

@@ -16,7 +16,6 @@ import { showInstanceInFolder } from '@/helpers/utils.js'
 import { instanceKeys } from '@/pages/instance/query-options'
 
 import { compareInstances, diagnoseInstance, useLibraryLaunch } from './launcher-library-actions'
-import GamePerformancePanel from './game-performance-panel.vue'
 import {
 	getPreset,
 	launcherLibrary,
@@ -35,9 +34,7 @@ const searchInput = ref<HTMLInputElement>()
 const tagFilter = ref('')
 const selectedId = ref('')
 const comparedId = ref('')
-const tool = ref<'compare' | 'diagnose' | 'presets' | 'performance' | 'snapshots' | 'tags' | null>(
-	null,
-)
+const tool = ref<'compare' | 'diagnose' | 'presets' | 'snapshots' | 'tags' | null>(null)
 const busy = ref(false)
 const comparison = ref<Awaited<ReturnType<typeof compareInstances>>>()
 const diagnosis = ref<Awaited<ReturnType<typeof diagnoseInstance>>>()
@@ -74,7 +71,7 @@ const visibleInstances = computed(() => {
 
 function choose(instance: GameInstance) {
 	selectedId.value = instance.id
-	tool.value = 'performance'
+	tool.value = 'presets'
 }
 
 async function togglePin(instance: GameInstance) {
@@ -361,14 +358,6 @@ function showDiagnosis() {
 				<button
 					class="btn"
 					type="button"
-					:aria-pressed="tool === 'performance'"
-					@click="tool = 'performance'"
-				>
-					Производительность
-				</button>
-				<button
-					class="btn"
-					type="button"
 					:aria-pressed="tool === 'presets'"
 					@click="tool = 'presets'"
 				>
@@ -402,8 +391,7 @@ function showDiagnosis() {
 					Теги
 				</button>
 			</div>
-			<GamePerformancePanel v-if="tool === 'performance'" :instance="selected" />
-			<form v-else-if="tool === 'presets'" class="grid gap-2" @submit.prevent="saveLaunchPreset">
+			<form v-if="tool === 'presets'" class="grid gap-2" @submit.prevent="saveLaunchPreset">
 				<div class="flex flex-wrap items-center gap-3">
 					<label class="flex items-center gap-2"
 						>Профиль
