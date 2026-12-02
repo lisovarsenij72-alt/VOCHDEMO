@@ -5,7 +5,6 @@ import { computed, onMounted, onScopeDispose, ref } from 'vue'
 
 import { useTheme } from '@/composables/use-theme'
 import FriendsList from '@/features/friends/friends-list/index.vue'
-import LauncherFeed from '@/features/memes/launcher-feed.vue'
 import AccountsCard from '@/features/minecraft-accounts/accounts-card.vue'
 import type { MinecraftAccountsActions } from '@/features/minecraft-accounts/context'
 import OnboardingChecklist from '@/features/onboarding/checklist.vue'
@@ -25,8 +24,7 @@ const emit = defineEmits<{
 
 const { formatMessage } = useVIntl()
 const appTheme = useTheme()
-const { hasLoggedIntoMinecraft, hasLoggedIntoModrinth, showChecklist } = injectOnboardingChecklist()
-const showFriendsList = computed(() => !showChecklist.value || hasLoggedIntoModrinth.value)
+const { hasLoggedIntoMinecraft } = injectOnboardingChecklist()
 const accounts = ref<InstanceType<typeof AccountsCard> | null>(null)
 const friends = ref<InstanceType<typeof FriendsList> | null>(null)
 const scrollContainer = ref<HTMLElement | null>(null)
@@ -111,7 +109,6 @@ const messages = defineMessages({
 						</Suspense>
 					</div>
 					<div
-						v-show="showFriendsList"
 						class="p-4 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid"
 					>
 						<Suspense>
@@ -122,7 +119,6 @@ const messages = defineMessages({
 							/>
 						</Suspense>
 					</div>
-					<LauncherFeed v-if="visible" />
 				</div>
 			</div>
 			<div

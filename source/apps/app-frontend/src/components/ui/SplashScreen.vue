@@ -22,6 +22,11 @@
 				<div class="cube-bg"></div>
 				<div class="base-bg"></div>
 			</template>
+			<div
+				v-if="introStarted && !introFailed"
+				class="intro-blackout"
+				:class="{ 'is-black': !introVisible }"
+			/>
 		</div>
 	</Transition>
 </template>
@@ -72,11 +77,27 @@ const introStarted = customization.videoIntro
 const introVisible = ref(introStarted)
 const introFailed = ref(false)
 const introVideo = ref(null)
+const blackoutReady = ref(false)
+const introBlocks = computed(
+	() => introVisible.value || (introStarted && !introFailed.value && !blackoutReady.value),
+)
 let introTimeout
+let blackoutTimeout
 function finishIntro(event) {
+	if (!introVisible.value) return
 	clearTimeout(introTimeout)
 	introFailed.value = event?.type !== 'ended'
 	introVisible.value = false
+	if (!introFailed.value) {
+		const reducedMotion =
+			customization.motion === 'off' ||
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		if (reducedMotion) blackoutReady.value = true
+		else
+			blackoutTimeout = setTimeout(() => {
+				blackoutReady.value = true
+			}, 400)
+	}
 }
 
 const loading = injectLoadingState()
@@ -102,7 +123,10 @@ onMounted(() => {
 		return video.play().catch(() => finishIntro())
 	})
 })
-onUnmounted(() => clearTimeout(introTimeout))
+onUnmounted(() => {
+	clearTimeout(introTimeout)
+	clearTimeout(blackoutTimeout)
+})
 
 function onAfterLeave() {
 	debugStartup('Splash fade completed', { displayedMs: Date.now() - mountedAt })
@@ -110,7 +134,7 @@ function onAfterLeave() {
 }
 
 watch(
-	[loading.barEnabled, loading.pending, introVisible],
+	[loading.barEnabled, loading.pending, introBlocks],
 	([barEnabled, pending, introPlaying], _, onCleanup) => {
 		debugStartup('Splash loading state changed', { barEnabled, pending })
 		if (barEnabled) {
@@ -153,6 +177,18 @@ useAppEvent('loading', (e) => {
 </script>
 
 <style scoped lang="scss">
+.intro-blackout {
+	position: absolute;
+	inset: 0;
+	background: #000;
+	opacity: 0;
+	transition: opacity 0.32s ease-in;
+}
+
+.intro-blackout.is-black {
+	opacity: 1;
+}
+
 .splash-video {
 	position: absolute;
 	inset: 0;
@@ -183,6 +219,13 @@ useAppEvent('loading', (e) => {
 
 .splash-fade-leave-to {
 	opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.intro-blackout,
+	.splash-fade-leave-active {
+		transition: none;
+	}
 }
 
 .app-logo-wrapper {

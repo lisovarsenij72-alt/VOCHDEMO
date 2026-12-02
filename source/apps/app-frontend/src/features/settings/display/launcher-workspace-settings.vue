@@ -228,11 +228,6 @@ async function loadAsset(
 			</label>
 		</section>
 		<section class="grid gap-2 rounded-lg bg-bg-raised p-4">
-			<h3 class="m-0">Боковая лента</h3>
-			<label><input v-model="customization.showMemes" type="checkbox" /> Мемы</label>
-			<label><input v-model="customization.showNews" type="checkbox" /> Новости Modrinth</label>
-		</section>
-		<section class="grid gap-2 rounded-lg bg-bg-raised p-4">
 			<h3 class="m-0">Звуковые наборы</h3>
 			<label>
 				Набор

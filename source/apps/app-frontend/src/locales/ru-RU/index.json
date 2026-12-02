@@ -3887,6 +3887,15 @@
   "friends.friend.cancel-request": {
     "message": "Отменить запрос"
   },
+  "friends.friend.offline": {
+    "message": "Не в сети"
+  },
+  "friends.friend.online": {
+    "message": "В сети"
+  },
+  "friends.friend.playing": {
+    "message": "Играет в Minecraft · {instance}"
+  },
   "friends.friend.remove-friend": {
     "message": "Удалить из друзей"
   },

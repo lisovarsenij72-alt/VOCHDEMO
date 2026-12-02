@@ -33,6 +33,7 @@ foreach ($file in Get-ChildItem -LiteralPath $overlay -Recurse -File) {
 $removed = @(
     'apps/app/capabilities/ads.json'
     'apps/app-frontend/src/features/news/news-sidebar.vue'
+    'apps/app-frontend/src/features/news/queries.ts'
 )
 foreach ($relative in $removed) {
     $path = Join-Path $checkout $relative

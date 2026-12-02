@@ -43,8 +43,6 @@ type Customization = {
 	cursor: string
 	cursorMode: keyof typeof cursors
 	cursorSize: number
-	showMemes: boolean
-	showNews: boolean
 	widgets: Record<keyof typeof widgetNames, boolean>
 	sounds: Partial<Record<SoundEvent, string>>
 	soundVolume: number
@@ -68,8 +66,6 @@ const defaults: Customization = {
 	cursor: '',
 	cursorMode: 'system',
 	cursorSize: 24,
-	showMemes: true,
-	showNews: true,
 	widgets: { clock: true, playtime: true, screenshot: true },
 	sounds: {},
 	soundVolume: 70,

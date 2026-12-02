@@ -3866,6 +3866,15 @@
   "friends.friend.cancel-request": {
     "message": "Cancel request"
   },
+  "friends.friend.offline": {
+    "message": "Offline"
+  },
+  "friends.friend.online": {
+    "message": "Online"
+  },
+  "friends.friend.playing": {
+    "message": "Playing Minecraft · {instance}"
+  },
   "friends.friend.remove-friend": {
     "message": "Remove friend"
   },
