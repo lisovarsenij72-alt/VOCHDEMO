@@ -29,6 +29,7 @@ export type InstanceLook = {
 type Layout = { order: Panel[]; hidden: Panel[]; sidebar: number }
 type Customization = {
 	glass: boolean
+	reduceBackgroundLoad: boolean
 	blur: number
 	layout: Layout
 	layouts: Record<string, Layout>
@@ -52,6 +53,7 @@ type Customization = {
 const key = 'vochdemo-customization'
 const defaults: Customization = {
 	glass: true,
+	reduceBackgroundLoad: true,
 	blur: 20,
 	layout: { order: [...panels], hidden: [], sidebar: 300 },
 	layouts: {},

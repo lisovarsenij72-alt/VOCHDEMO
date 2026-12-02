@@ -142,11 +142,13 @@ watch(
 		}
 
 		if (pending) {
+			if (introPlaying) return
 			loadingProgress.value = 0
+			const started = performance.now()
 			const timer = setInterval(() => {
-				loadingProgress.value = Math.min(95, loadingProgress.value + 2)
+				loadingProgress.value = Math.min(95, Math.floor((performance.now() - started) / 8))
 				if (loadingProgress.value === 95) clearInterval(timer)
-			}, 5)
+			}, 40)
 			onCleanup(() => clearInterval(timer))
 			return
 		}

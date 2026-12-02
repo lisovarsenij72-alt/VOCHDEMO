@@ -180,6 +180,10 @@ async function loadAsset(
 
 		<section class="grid gap-2 rounded-lg bg-bg-raised p-4">
 			<h3 class="m-0">Курсор и анимации</h3>
+			<label
+				><input v-model="customization.reduceBackgroundLoad" type="checkbox" /> Снижать нагрузку
+				лаунчера в фоне</label
+			>
 			<label>
 				Сезонные эффекты
 				<select v-model="customization.seasonEffect">

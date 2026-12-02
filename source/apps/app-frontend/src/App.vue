@@ -188,11 +188,13 @@ import { setupAppUserPreferencesProvider } from '@/providers/setup/user-preferen
 import { createBreadcrumbManager, provideBreadcrumbManager } from '@/shared/breadcrumbs'
 import { appMessages } from '@/utils/app-messages'
 import SeasonalEffects from '@/app/runtime/seasonal-effects.vue'
+import { useBackgroundRendering } from '@/app/runtime/use-background-rendering'
 
 import { AppNotificationManager } from './providers/app-notifications'
 import { AppPopupNotificationManager } from './providers/app-popup-notifications'
 
 debugStartup('App setup entered')
+useBackgroundRendering()
 const appSettings = useAppSettings()
 const appTheme = useTheme()
 const quickInstances = useQuickInstanceLimit()

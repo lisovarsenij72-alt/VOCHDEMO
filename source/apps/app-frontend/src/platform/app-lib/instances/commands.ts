@@ -21,6 +21,15 @@ export async function readGameOptions(instanceId: string): Promise<string> {
 	return new TextDecoder().decode(Uint8Array.from(bytes))
 }
 
+export async function writeGameOptions(instanceId: string, text: string): Promise<void> {
+	await invoke('plugin:files|file_write', {
+		instanceId,
+		path: 'options.txt',
+		bytes: Array.from(new TextEncoder().encode(text)),
+		createOnly: false,
+	})
+}
+
 export type LinkedModpackContentCounts = Partial<
 	Record<'mod' | 'datapack' | 'resourcepack' | 'shaderpack', number>
 >

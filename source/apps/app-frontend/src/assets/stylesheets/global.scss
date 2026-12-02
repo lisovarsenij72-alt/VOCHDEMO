@@ -169,7 +169,7 @@ html[data-vochdemo-glass] {
 		[role='listbox']
 	) {
 		background-color: var(--window-fill, var(--voch-glass));
-		backdrop-filter: blur(var(--voch-glass-blur)) saturate(1.25);
+		backdrop-filter: var(--voch-glass-filter, blur(var(--voch-glass-blur)) saturate(1.25));
 		box-shadow: inset 0 1px 0 var(--voch-glass-edge);
 	}
 
@@ -181,6 +181,14 @@ html[data-vochdemo-glass] {
 	[data-library-instance-card] {
 		border-color: var(--voch-glass-edge);
 		box-shadow: inset 0 1px 0 var(--voch-glass-edge);
+	}
+}
+
+html[data-voch-background] {
+	--voch-glass-filter: none;
+
+	.seasonal-effects {
+		display: none;
 	}
 }
 
