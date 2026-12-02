@@ -467,6 +467,11 @@ const playersOnline = computed(() => serverStatus.value?.players?.online)
 const ping = computed(() => serverStatus.value?.ping)
 const loadingServerPing = computed(() => serverStatusQuery.isFetched.value || offline.value)
 
+async function refreshServerStatus() {
+	if (!serverAddress.value || offline.value) return
+	await serverStatusQuery.refetch({ throwOnError: false })
+}
+
 async function refreshInstance() {
 	await Promise.all([instanceQuery.refetch(), sharedInstanceState.refreshAvailability()])
 }
