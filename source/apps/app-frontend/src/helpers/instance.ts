@@ -8,6 +8,7 @@ import type { ContentItem, ContentOwner } from '@modrinth/ui'
 import { Channel, convertFileSrc, invoke } from '@tauri-apps/api/core'
 
 import { launchWithModCheck } from '@/features/instances/launch-with-mod-check'
+import { selectedLocalNickname } from '@/features/minecraft-accounts/local-account'
 
 import type { InstallJobSnapshot, SharedInstanceUpdateDiff } from './install'
 import type {
@@ -590,7 +591,12 @@ export async function run(
 	preset?: LaunchPreset,
 ): Promise<unknown> {
 	return launchWithModCheck(instanceId, () =>
-		invoke('plugin:instance|instance_run', { instanceId, serverAddress, preset }),
+		invoke('plugin:instance|instance_run', {
+			instanceId,
+			serverAddress,
+			preset,
+			localNickname: serverAddress ? undefined : selectedLocalNickname(),
+		}),
 	)
 }
 

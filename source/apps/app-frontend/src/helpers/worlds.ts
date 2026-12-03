@@ -4,6 +4,7 @@ import { invoke } from '@tauri-apps/api/core'
 import dayjs from 'dayjs'
 
 import { launchWithModCheck } from '@/features/instances/launch-with-mod-check'
+import { selectedLocalNickname } from '@/features/minecraft-accounts/local-account'
 import type { InstancePayload } from '@/generated/app-events/InstancePayload'
 import { get_full_path } from '@/helpers/instance'
 import { openPath } from '@/helpers/utils'
@@ -212,7 +213,11 @@ export async function start_join_singleplayer_world(
 	world: string,
 ): Promise<unknown> {
 	return launchWithModCheck(instanceId, () =>
-		invoke('plugin:worlds|start_join_singleplayer_world', { instanceId, world }),
+		invoke('plugin:worlds|start_join_singleplayer_world', {
+			instanceId,
+			world,
+			localNickname: selectedLocalNickname(),
+		}),
 	)
 }
 

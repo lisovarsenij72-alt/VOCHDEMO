@@ -63,7 +63,7 @@ pub use self::projects::{
     toggle_disable_project, update_managed_modrinth_version, update_project,
 };
 pub use self::run::{
-    LaunchPreset, QuickPlayType, kill, run, run_with_preset,
+    LaunchPreset, QuickPlayType, kill, run, run_local, run_with_preset,
     try_update_playtime_by_instance_id,
 };
 pub use self::screenshot_groups::{

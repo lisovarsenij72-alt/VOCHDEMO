@@ -1,4 +1,16 @@
 {
+  "app.accounts.local.active": {
+    "message": "Singleplayer as {name}"
+  },
+  "app.accounts.local.disable": {
+    "message": "Use Microsoft account"
+  },
+  "app.accounts.local.enable": {
+    "message": "Select local profile"
+  },
+  "app.accounts.local.nickname": {
+    "message": "Local nickname"
+  },
   "app.action-bar.downloading-java": {
     "message": "Downloading Java {version}"
   },

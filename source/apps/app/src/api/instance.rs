@@ -1353,11 +1353,15 @@ pub async fn instance_run(
     instance_id: &str,
     server_address: Option<String>,
     preset: Option<LaunchPreset>,
+    local_nickname: Option<String>,
 ) -> Result<ProcessMetadata> {
     let quick_play = match server_address {
         Some(addr) => QuickPlayType::Server(ServerAddress::Unresolved(addr)),
         None => QuickPlayType::None,
     };
+    if let Some(nickname) = local_nickname {
+        return Ok(theseus::instance::run_local(instance_id, &nickname, quick_play, preset).await?);
+    }
     Ok(theseus::instance::run_with_preset(instance_id, quick_play, preset).await?)
 }
 

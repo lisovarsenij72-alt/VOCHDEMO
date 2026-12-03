@@ -44,6 +44,45 @@ async fn ensure_launch_allowed(
     Ok(())
 }
 
+/// Starts a local singleplayer session using a nickname and no online token.
+pub async fn run_local(
+    instance_id: &str,
+    nickname: &str,
+    quick_play_type: QuickPlayType,
+    preset: Option<LaunchPreset>,
+) -> crate::Result<ProcessMetadata> {
+    use sha2::{Digest, Sha256};
+
+    if !(3..=16).contains(&nickname.len())
+        || !nickname.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+    {
+        return Err(ErrorKind::InputError(
+            "Nickname must have 3–16 ASCII letters, digits or underscores".into(),
+        ).into());
+    }
+    if matches!(quick_play_type, QuickPlayType::Server(_)) {
+        return Err(ErrorKind::InputError("Local profiles are for singleplayer".into()).into());
+    }
+    let state = State::get().await?;
+    super::shared::check_shared_instance_availability_before_launch(instance_id, &state).await?;
+    let digest = Sha256::digest(format!("Vochdemo local:{nickname}").as_bytes());
+    let mut bytes = [0; 16];
+    bytes.copy_from_slice(&digest[..16]);
+    bytes[6] = (bytes[6] & 15) | 0x80;
+    bytes[8] = (bytes[8] & 63) | 0x80;
+    let mut credentials = Credentials {
+        offline_profile: Default::default(),
+        access_token: String::new(),
+        refresh_token: String::new(),
+        expires: chrono::Utc::now(),
+        active: false,
+    };
+    credentials.offline_profile.id = uuid::Uuid::from_bytes(bytes);
+    credentials.offline_profile.name = nickname.to_owned();
+    validate_preset(preset.as_ref()).await?;
+    run_credentials(instance_id, &credentials, quick_play_type, preset).await
+}
+
 #[tracing::instrument]
 pub async fn run(
     instance_id: &str,
@@ -58,14 +97,7 @@ pub async fn run_with_preset(
     quick_play_type: QuickPlayType,
     preset: Option<LaunchPreset>,
 ) -> crate::Result<ProcessMetadata> {
-    if let Some(preset) = &preset {
-        let available_mb = crate::api::jre::get_max_memory().await? / 1024;
-        if preset.memory_mb < 512 || u64::from(preset.memory_mb) > available_mb {
-            bail!(ErrorKind::InputError(format!(
-                "Memory must be between 512 and {available_mb} MiB",
-            )));
-        }
-    }
+    validate_preset(preset.as_ref()).await?;
 
     let state = State::get().await?;
     super::shared::check_shared_instance_availability_before_launch(
@@ -80,6 +112,18 @@ pub async fn run_with_preset(
         .ok_or(ErrorKind::NotLoggedIn)?;
 
     run_credentials(instance_id, &default_account, quick_play_type, preset).await
+}
+
+async fn validate_preset(preset: Option<&LaunchPreset>) -> crate::Result<()> {
+    if let Some(preset) = preset {
+        let available_mb = crate::api::jre::get_max_memory().await? / 1024;
+        if preset.memory_mb < 512 || u64::from(preset.memory_mb) > available_mb {
+            bail!(ErrorKind::InputError(format!(
+                "Memory must be between 512 and {available_mb} MiB",
+            )));
+        }
+    }
+    Ok(())
 }
 
 #[tracing::instrument(skip(credentials, preset))]
@@ -114,6 +158,12 @@ async fn run_credentials(
             .get("fullscreen")
             .is_some_and(|preference| preference.enabled);
     ensure_launch_allowed(instance_id, &state).await?;
+    let local = credentials.access_token.is_empty();
+    if local && !matches!(&context.link,
+        InstanceLink::Unmanaged | InstanceLink::ModrinthModpack { .. } | InstanceLink::ImportedModpack { .. }
+    ) {
+        return Err(ErrorKind::InputError("This instance requires a Microsoft account".into()).into());
+    }
 
     let pre_launch_hook = context
         .launch_overrides
@@ -307,7 +357,9 @@ async fn run_credentials(
         QuickPlayType::Server(_) => "QuickPlayServer",
     };
 
-    crate::minecraft_skins::flush_pending_skin_change().await?;
+    if !local {
+        crate::minecraft_skins::flush_pending_skin_change().await?;
+    }
     let process = crate::launcher::launch_minecraft(
         &java_args,
         &launch_env_args,

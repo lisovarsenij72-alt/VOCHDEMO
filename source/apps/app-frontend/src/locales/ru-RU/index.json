@@ -1,4 +1,16 @@
 {
+  "app.accounts.local.nickname": {
+    "message": "Офлайн-ник"
+  },
+  "app.accounts.local.enable": {
+    "message": "Выбрать офлайн-профиль"
+  },
+  "app.accounts.local.active": {
+    "message": "Одиночная игра за {name}"
+  },
+  "app.accounts.local.disable": {
+    "message": "Использовать Microsoft"
+  },
   "app.vochdemo.appearance.title": {
     "message": "Оформление ВОЧДЕМО"
   },
