@@ -62,7 +62,7 @@
 			/>
 		</div>
 		<div :class="['px-6', { 'shrink-0': isFixedRender }]">
-			<NavTabs :links="tabs" />
+			<NavTabs class="instance-nav-tabs" :links="tabs" />
 			<InstanceAdmonitions
 				class="mt-4"
 				:instance="instance"
