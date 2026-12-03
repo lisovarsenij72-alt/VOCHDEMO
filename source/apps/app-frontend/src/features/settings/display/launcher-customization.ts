@@ -25,6 +25,7 @@ export type InstanceLook = {
 	font?: string
 	fontFile?: string
 	accent?: string
+	buttonStyle?: 'standard' | 'transparent'
 }
 type Layout = { order: Panel[]; hidden: Panel[]; sidebar: number }
 type Customization = {
@@ -122,7 +123,7 @@ export function getProfileFont(id: string) {
 		? look.font
 		: undefined
 }
-export const headSound = '/vochdemo-phrase-1.ogg'
+export const headSound = '/vochdemo-voice.ogg'
 let playing: HTMLAudioElement | undefined
 let nextPhrase = 1
 export function playHeadPhrase() {

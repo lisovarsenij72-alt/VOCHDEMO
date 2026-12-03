@@ -1,4 +1,43 @@
 {
+  "friends.local.mode": {
+    "message": "По нику Minecraft"
+  },
+  "friends.local.modrinth-mode": {
+    "message": "По аккаунту Modrinth"
+  },
+  "friends.local.hint": {
+    "message": "Ник: 3–16 латинских букв, цифр или знаков подчёркивания."
+  },
+  "friends.local.duplicate": {
+    "message": "Этот ник уже есть в списке локальных друзей."
+  },
+  "instance.settings.tabs.glass": {
+    "message": "Стекло"
+  },
+  "instance.settings.glass.buttons": {
+    "message": "Вид кнопок"
+  },
+  "instance.settings.glass.standard": {
+    "message": "Обычные"
+  },
+  "instance.settings.glass.transparent": {
+    "message": "Прозрачные"
+  },
+  "friends.local.title": {
+    "message": "Локальные друзья"
+  },
+  "friends.local.nickname": {
+    "message": "Ник Minecraft"
+  },
+  "friends.local.add": {
+    "message": "Добавить"
+  },
+  "friends.local.remove": {
+    "message": "Убрать {name}"
+  },
+  "friends.local.description": {
+    "message": "Список хранится на этом ПК. Статус в сети недоступен."
+  },
   "app.accounts.local.nickname": {
     "message": "Офлайн-ник"
   },

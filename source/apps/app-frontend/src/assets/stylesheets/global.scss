@@ -192,6 +192,26 @@ html[data-voch-background] {
 	}
 }
 
+[data-instance-buttons='standard'] {
+	.filter-pills__chips > button:not([aria-pressed='true']),
+	button.button-frame--outlined[aria-haspopup='menu']:not([aria-expanded='true']) {
+		background-color: var(--color-button-bg) !important;
+	}
+}
+
+[data-instance-buttons='transparent'] {
+	.button-frame--base,
+	.filter-pills__chips > button:not([aria-pressed='true']),
+	button.button-frame--outlined[aria-haspopup='menu']:not([aria-expanded='true']) {
+		background-color: transparent !important;
+	}
+
+	.button-frame--base:hover:not(:disabled),
+	.filter-pills__chips > button:not([aria-pressed='true']):hover {
+		background-color: color-mix(in srgb, var(--color-button-bg) 50%, transparent) !important;
+	}
+}
+
 html #app .app-viewport[style*='--voch-instance-cover:'] {
 	background-image: linear-gradient(#1010197a, #101019c4), var(--voch-instance-cover);
 	background-position: center;

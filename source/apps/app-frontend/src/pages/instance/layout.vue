@@ -1,5 +1,9 @@
 <template>
-	<div v-if="instance" :class="{ 'flex h-full flex-col': isFixedRender }">
+	<div
+		v-if="instance"
+		:class="{ 'flex h-full flex-col': isFixedRender }"
+		:data-instance-buttons="customization.looks[instance.id]?.buttonStyle ?? 'standard'"
+	>
 		<div
 			:class="['p-6 pr-2 pb-4', { 'shrink-0': isFixedRender }]"
 			@contextmenu.prevent.stop="(event) => handleRightClick(event)"
@@ -92,6 +96,8 @@
 	</div>
 </template>
 <script setup lang="ts">
+import { customization } from '@/features/settings/display/launcher-customization'
+
 import {
 	BoxesIcon,
 	ClipboardCopyIcon,

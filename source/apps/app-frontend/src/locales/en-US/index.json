@@ -1,4 +1,43 @@
 {
+  "friends.local.mode": {
+    "message": "By Minecraft nickname"
+  },
+  "friends.local.modrinth-mode": {
+    "message": "By Modrinth account"
+  },
+  "friends.local.hint": {
+    "message": "Use 3–16 Latin letters, digits or underscores."
+  },
+  "friends.local.duplicate": {
+    "message": "This nickname is already in your local friends list."
+  },
+  "instance.settings.tabs.glass": {
+    "message": "Glass"
+  },
+  "instance.settings.glass.buttons": {
+    "message": "Button appearance"
+  },
+  "instance.settings.glass.standard": {
+    "message": "Standard"
+  },
+  "instance.settings.glass.transparent": {
+    "message": "Transparent"
+  },
+  "friends.local.title": {
+    "message": "Local friends"
+  },
+  "friends.local.nickname": {
+    "message": "Minecraft nickname"
+  },
+  "friends.local.add": {
+    "message": "Add"
+  },
+  "friends.local.remove": {
+    "message": "Remove {name}"
+  },
+  "friends.local.description": {
+    "message": "Saved on this device. Online status is unavailable."
+  },
   "app.accounts.local.active": {
     "message": "Singleplayer as {name}"
   },
