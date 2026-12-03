@@ -93,13 +93,98 @@ async fn current_status() -> Status {
     Status::Launcher
 }
 
+
 async fn send_status(client: &Client, keys: &[&String], status: Option<&Status>) {
-    let _ = client
-        .post(format!("{ENDPOINT}/publish"))
-        .header("content-type", "application/json")
-        .body(serde_json::json!({ "keys": keys, "status": status }).to_string())
-        .send()
-        .await;
+    if let Err(error) = post(client, Route::Publish, serde_json::json!({ "keys": keys, "status": status })).await {
+        tracing::warn!(%error, "Could not publish offline friend status");
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Route {
+    Publish,
+    Read,
+}
+
+impl Route {
+    fn path(self) -> &'static str {
+        match self {
+            Self::Publish => "publish",
+            Self::Read => "read",
+        }
+    }
+}
+
+async fn post(client: &Client, route: Route, payload: serde_json::Value) -> Result<Vec<u8>, String> {
+    let url = format!("{ENDPOINT}/{}", route.path());
+    let json = payload.to_string();
+    let direct = async {
+        let response = client
+            .post(&url)
+            .header("accept", "application/json")
+            .header("content-type", "application/json")
+            .body(json.clone())
+            .send()
+            .await?
+            .error_for_status()?;
+        response.bytes().await.map(|bytes| bytes.to_vec())
+    }.await;
+    match direct {
+        Ok(bytes) if serde_json::from_slice::<serde_json::Value>(&bytes).is_ok() => Ok(bytes),
+        result => {
+            let error = match result {
+                Ok(_) => "Status service returned an unexpected response".to_string(),
+                Err(error) => {
+                    if error.status().is_some_and(|status| status.as_u16() == 400 || status.as_u16() == 429) {
+                        return Err(error.to_string());
+                    }
+                    error.to_string()
+                }
+            };
+            #[cfg(target_os = "windows")]
+            {
+                let fallback = tauri::async_runtime::spawn_blocking(move || windows_post(route, &json))
+                    .await
+                    .map_err(|join_error| join_error.to_string())?;
+                fallback.map_err(|fallback_error| format!("{error}; {fallback_error}"))
+            }
+            #[cfg(not(target_os = "windows"))]
+            Err(error)
+        }
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn windows_post(route: Route, json: &str) -> Result<Vec<u8>, String> {
+    use std::io::Write;
+    use std::os::windows::process::CommandExt;
+    use std::process::{Command, Stdio};
+
+    let powershell = std::env::var_os("SystemRoot")
+        .map(std::path::PathBuf::from)
+        .ok_or("Windows HTTP client unavailable")?
+        .join("System32/WindowsPowerShell/v1.0/powershell.exe");
+    let script = format!(
+        r#"$ErrorActionPreference='Stop'; $body=New-Object IO.MemoryStream; [Console]::OpenStandardInput().CopyTo($body); $response=Invoke-WebRequest -UseBasicParsing -Uri '{ENDPOINT}/{}' -Method Post -ContentType 'application/json' -Body ($body.ToArray()) -TimeoutSec 7 -MaximumRedirection 0; $response.RawContentStream.CopyTo([Console]::OpenStandardOutput())"#,
+        route.path()
+    );
+    let mut child = Command::new(powershell)
+        .args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", &script])
+        .creation_flags(0x08000000)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|error| error.to_string())?;
+    let input = child.stdin.take().ok_or("Windows HTTP client input unavailable");
+    let sent = input.and_then(|mut input| input.write_all(json.as_bytes()).map_err(|_| "Windows HTTP client input failed"));
+    let output = child.wait_with_output().map_err(|error| error.to_string())?;
+    sent?;
+    if output.status.success() {
+        Ok(output.stdout)
+    } else {
+        Err("Windows HTTP client could not reach the status service".into())
+    }
 }
 
 #[tauri::command]
@@ -113,15 +198,7 @@ pub async fn offline_presence_read(keys: Vec<String>) -> Result<HashMap<String, 
     let client = client();
     let mut statuses = HashMap::new();
     for batch in keys.chunks(BATCH_SIZE) {
-        let response = client
-            .post(format!("{ENDPOINT}/read"))
-            .header("content-type", "application/json")
-            .body(serde_json::json!({ "keys": batch }).to_string())
-            .send()
-            .await
-            .and_then(|response| response.error_for_status())
-            .map_err(|error| error.to_string())?;
-        let bytes = response.bytes().await.map_err(|error| error.to_string())?;
+        let bytes = post(&client, Route::Read, serde_json::json!({ "keys": batch })).await?;
         let results: HashMap<String, Status> =
             serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
         statuses.extend(results);
