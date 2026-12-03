@@ -24,6 +24,7 @@ import { addLocalFriend, hasLocalFriend, localFriends } from '../local-friends'
 import { useFriends } from '../use-friends'
 import FriendsSection from './section.vue'
 import LocalFriends from './local-friends.vue'
+import OfflineFriendInvites from './offline-friend-invites.vue'
 
 const { formatMessage } = useVIntl()
 
@@ -77,6 +78,9 @@ const {
 })
 
 const search = ref('')
+function clearSearch() {
+	search.value = ''
+}
 const friendInvitesModal = ref()
 const username = ref('')
 const addFriendModal = ref()
@@ -227,7 +231,7 @@ const messages = defineMessages({
 	signInToAddFriends: {
 		id: 'friends.sign-in-to-add-friends',
 		defaultMessage:
-			"<link>Sign in to a Modrinth account</link> to add friends and see what they're playing!",
+			"<link>Sign in to Modrinth</link> for online status and Modrinth friend requests.",
 	},
 	addFriendsToShare: {
 		id: 'friends.add-friends-to-share',
@@ -310,6 +314,7 @@ const messages = defineMessages({
 				</Button>
 			</div>
 		</div>
+		<OfflineFriendInvites @accepted="clearSearch" />
 	</ModalWrapper>
 	<div class="flex gap-1 items-center mb-3 -ml-1">
 			<IconButton

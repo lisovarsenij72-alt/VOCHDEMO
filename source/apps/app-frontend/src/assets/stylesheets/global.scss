@@ -200,6 +200,16 @@ html[data-voch-background] {
 }
 
 [data-instance-buttons='transparent'] {
+	.instance-content [role='row']:where([class~='bg-surface-2'], [class~='bg-surface-1.5']) {
+		background-color: color-mix(in srgb, var(--surface-2) 28%, transparent) !important;
+	}
+
+	.instance-content [role='row'][class~='bg-surface-2.5'],
+	.instance-content [role='row']:where([class~='bg-surface-2'], [class~='bg-surface-1.5']):hover {
+		background-color: color-mix(in srgb, var(--surface-3) 50%, transparent) !important;
+	}
+
+
 	:where(
 		button:not(.checkbox-outer),
 		[data-button]:not(.checkbox-outer),

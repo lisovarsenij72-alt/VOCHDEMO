@@ -3981,7 +3981,7 @@
     "message": "{title} — {count}"
   },
   "friends.sign-in-to-add-friends": {
-    "message": "<link>Войдите в аккаунт Modrinth</link>, чтобы добавлять друзей и следить за ними!"
+    "message": "<link>Войди через Modrinth</link>, чтобы видеть онлайн-статус и получать заявки Modrinth."
   },
   "hosting.play.account-changed": {
     "message": "Вы сменили аккаунт Modrinth. Нажмите Play server, чтобы продолжить"
@@ -4765,5 +4765,38 @@
   },
   "settings.sidebar.label.display": {
     "message": "Отображение"
+  },
+  "friends.offline-invite.title": {
+    "message": "Приглашение без аккаунта"
+  },
+  "friends.offline-invite.hint": {
+    "message": "Отправь код другу. Он примет его здесь и пришлёт тебе код подтверждения."
+  },
+  "friends.offline-invite.nickname": {
+    "message": "Твой ник Minecraft"
+  },
+  "friends.offline-invite.friend": {
+    "message": "Ник друга в Minecraft"
+  },
+  "friends.offline-invite.create": {
+    "message": "Создать приглашение"
+  },
+  "friends.offline-invite.copy-invite": {
+    "message": "Скопировать код приглашения"
+  },
+  "friends.offline-invite.code": {
+    "message": "Код приглашения или подтверждения"
+  },
+  "friends.offline-invite.accept": {
+    "message": "Принять код"
+  },
+  "friends.offline-invite.copy-confirmation": {
+    "message": "Скопировать подтверждение для друга"
+  },
+  "friends.offline-invite.added": {
+    "message": "Друг добавлен на этом устройстве."
+  },
+  "friends.offline-invite.invalid": {
+    "message": "Код недействителен, предназначен для другого ника или уже использован."
   }
 }
