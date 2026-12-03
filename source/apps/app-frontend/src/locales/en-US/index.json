@@ -4780,5 +4780,29 @@
   },
   "friends.offline-invite.invalid": {
     "message": "This code is invalid, intended for a different nickname, or already used."
+  },
+  "friends.presence.share": {
+    "message": "Show my status to friends"
+  },
+  "friends.presence.share-hint": {
+    "message": "Friends linked by code can see when you are online and which instance you are playing."
+  },
+  "friends.presence.reconnect": {
+    "message": "Exchange new invite codes with older contacts to enable statuses."
+  },
+  "friends.presence.unlinked": {
+    "message": "Status needs a new invite"
+  },
+  "friends.presence.unavailable": {
+    "message": "Status unavailable"
+  },
+  "friends.presence.offline": {
+    "message": "Offline"
+  },
+  "friends.presence.launcher": {
+    "message": "In the launcher"
+  },
+  "friends.presence.playing": {
+    "message": "Playing {name}"
   }
 }

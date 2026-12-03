@@ -4798,5 +4798,29 @@
   },
   "friends.offline-invite.invalid": {
     "message": "Код недействителен, предназначен для другого ника или уже использован."
+  },
+  "friends.presence.share": {
+    "message": "Показывать мой статус друзьям"
+  },
+  "friends.presence.share-hint": {
+    "message": "Друзья, добавленные по коду, увидят, в сети ли ты и в какую сборку играешь."
+  },
+  "friends.presence.reconnect": {
+    "message": "Обменяйтесь новыми кодами приглашения, чтобы видеть статусы старых контактов."
+  },
+  "friends.presence.unlinked": {
+    "message": "Нужен новый код приглашения"
+  },
+  "friends.presence.unavailable": {
+    "message": "Статус недоступен"
+  },
+  "friends.presence.offline": {
+    "message": "Не в сети"
+  },
+  "friends.presence.launcher": {
+    "message": "В лаунчере"
+  },
+  "friends.presence.playing": {
+    "message": "Играет в «{name}»"
   }
 }

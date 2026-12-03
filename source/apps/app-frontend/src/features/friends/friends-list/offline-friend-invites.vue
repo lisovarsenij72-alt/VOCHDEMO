@@ -20,12 +20,12 @@ const canInvite = computed(
 		&& nickname.value.trim().toLowerCase() !== friend.value.trim().toLowerCase(),
 )
 
-function generateCode() {
-	outgoingCode.value = createFriendInvite(nickname.value.trim(), friend.value.trim()) ?? ''
+async function generateCode() {
+	outgoingCode.value = (await createFriendInvite(nickname.value.trim(), friend.value.trim())) ?? ''
 }
 
-function applyCode() {
-	const result = acceptFriendCode(nickname.value.trim(), receivedCode.value)
+async function applyCode() {
+	const result = await acceptFriendCode(nickname.value.trim(), receivedCode.value)
 	confirmationCode.value = result?.confirmation ?? ''
 	feedback.value = result ? 'added' : 'invalid'
 	if (!result) return
@@ -77,7 +77,7 @@ const messages = defineMessages({
 					:aria-label="formatMessage(messages.code)"
 					:placeholder="formatMessage(messages.code)"
 					wrapper-class="flex-1"
-					maxlength="80"
+					maxlength="160"
 					@keyup.enter="validNickname && receivedCode.trim() && applyCode()"
 				/>
 				<Button :disabled="!validNickname || !receivedCode.trim()" @click="applyCode">

@@ -13,6 +13,7 @@ use tauri_plugin_fs::FsExt;
 use theseus::prelude::*;
 
 mod api;
+mod offline_presence;
 #[cfg(target_os = "windows")]
 use windows_shortcuts::register_launcher_accelerators;
 #[cfg(target_os = "windows")]
@@ -358,9 +359,12 @@ fn main() {
         .plugin(api::files::init())
         .plugin(api::friends::init())
         .plugin(api::worlds::init())
+        .manage(offline_presence::OfflinePresence::default())
         .manage(PendingUpdateData::default())
         .manage(RestartAfterPendingUpdate::default())
         .invoke_handler(tauri::generate_handler![
+            offline_presence::offline_presence_configure,
+            offline_presence::offline_presence_read,
             initialize_state,
             is_dev,
             are_updates_enabled,

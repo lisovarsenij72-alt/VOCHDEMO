@@ -66,6 +66,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 import { useRouteLoading } from '@/app/runtime/use-route-loading'
 import { useSharedInstanceLockSync } from '@/app/runtime/use-shared-instance-lock-sync'
 import LauncherShortcuts from '@/app/runtime/launcher-shortcuts.vue'
+import OfflineFriendPresence from '@/app/runtime/offline-friend-presence.vue'
 import LauncherSounds from '@/app/runtime/launcher-sounds.vue'
 import {
 	customization,
@@ -1892,6 +1893,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		/>
 	</div>
 	<LauncherShortcuts v-if="stateInitialized" />
+	<OfflineFriendPresence v-if="stateInitialized" />
 	<LauncherSounds v-if="stateInitialized" />
 	<I18nDebugPanel />
 	<NotificationPanel :has-sidebar="sidebarVisible" />
