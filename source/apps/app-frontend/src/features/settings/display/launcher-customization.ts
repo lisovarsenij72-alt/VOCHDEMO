@@ -24,6 +24,7 @@ export type InstanceLook = {
 	background?: string
 	font?: string
 	fontFile?: string
+	fontScale?: number
 	accent?: string
 	buttonStyle?: 'standard' | 'transparent'
 }
@@ -109,7 +110,7 @@ export function getProfileFont(id: string) {
 		document.fonts.delete(cached.face)
 		loadedFonts.delete(id)
 	}
-	if (url && /^data:font\/woff2;base64,[A-Za-z0-9+/]+=*$/.test(url)) {
+	if (url && /^data:font\/(woff2|otf|ttf);base64,[A-Za-z0-9+/]+=*$/.test(url)) {
 		const family = `Vochdemo Profile ${id.replace(/[^a-z0-9]/gi, ' ')}`
 		if (!loadedFonts.has(id)) {
 			const face = new FontFace(family, `url("${url}")`)
@@ -262,9 +263,10 @@ export function persistCustomization() {
 
 export async function readThemeFile(file: File, kind: 'image' | 'audio' | 'font') {
 	if (kind === 'font') {
-		if (!/\.woff2$/i.test(file.name) || file.size > 400_000)
-			throw new Error('Выбери WOFF2 до 400 КБ.')
-		file = new File([file], file.name, { type: 'font/woff2' })
+		const format = file.name.toLowerCase().match(/\.(woff2|otf|ttf)$/)?.[1]
+		if (!format || file.size > 400_000)
+			throw new Error('Выбери WOFF2, OTF или TTF до 400 КБ.')
+		file = new File([file], file.name, { type: 'font/' + format })
 	}
 	const allowed = kind === 'image' ? /^image\/(png|jpeg|webp)$/ : /^audio\/(ogg|mpeg|wav|webm)$/
 	if ((kind !== 'font' && !allowed.test(file.type)) || file.size > 400_000) {

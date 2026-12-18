@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { list } from '@/helpers/instance'
 import type { GameInstance } from '@/helpers/types'
@@ -22,6 +22,7 @@ import {
 	soundPacks,
 	widgetNames,
 } from './launcher-customization'
+import { clearInstanceMedia, instanceMediaRevision, isAnimatedInstanceBackground, readInstanceMedia, saveInstanceMedia } from './instance-media'
 import { type ThemeSurface, themeSurfaces, useLauncherAppearance } from './use-launcher-appearance'
 
 const names = {
@@ -48,6 +49,32 @@ const selected = ref('')
 const error = ref('')
 const look = computed(() => customization.looks[selected.value])
 const appearance = useLauncherAppearance()
+const changingBackground = ref(false)
+const hasAnimatedBackground = ref(false)
+watch(() => [selected.value, instanceMediaRevision(selected.value)] as const, async ([id], _, onCleanup) => {
+	hasAnimatedBackground.value = false
+	if (!id) return
+	let cancelled = false
+	onCleanup(() => { cancelled = true })
+	const asset = await readInstanceMedia(id).catch(() => undefined)
+	if (!cancelled) hasAnimatedBackground.value = Boolean(asset)
+})
+
+async function resetBackground() {
+	const id = selected.value
+	const instance = look.value
+	if (!instance) return
+	changingBackground.value = true
+	error.value = ''
+	try {
+		await clearInstanceMedia(id)
+		delete instance.background
+	} catch (reason) {
+		error.value = String(reason instanceof Error ? reason.message : reason)
+	} finally {
+		changingBackground.value = false
+	}
+}
 
 onMounted(async () => {
 	try {
@@ -113,8 +140,14 @@ async function loadAsset(
 	if (!file) return
 	const window = surface.value
 	const instance: InstanceLook | undefined = look.value
+	const instanceId = selected.value
+	if (field === 'background') changingBackground.value = true
 	error.value = ''
 	try {
+		if (field === 'background' && isAnimatedInstanceBackground(file)) {
+			await saveInstanceMedia(instanceId, file)
+			return
+		}
 		const soundEvent = Object.hasOwn(soundEvents, field) ? (field as SoundEvent) : undefined
 		const value =
 			field === 'background' ||
@@ -135,10 +168,14 @@ async function loadAsset(
 		else if (
 			instance &&
 			(field === 'icon' || field === 'cover' || field === 'background' || field === 'fontFile')
-		)
+		) {
 			setThemeAsset(instance, field, value)
+			if (field === 'background') await clearInstanceMedia(instanceId)
+		}
 	} catch (reason) {
 		error.value = String(reason instanceof Error ? reason.message : reason)
+	} finally {
+		if (field === 'background') changingBackground.value = false
 	}
 }
 </script>
@@ -365,11 +402,11 @@ async function loadAsset(
 			<template v-if="look">
 				<div class="flex flex-wrap gap-2">
 					<label class="btn cursor-pointer"
-						>Свой шрифт WOFF2
+						>Свой шрифт WOFF2, OTF или TTF
 						<input
 							class="sr-only"
 							type="file"
-							accept=".woff2"
+							accept=".woff2,.otf,.ttf"
 							@change="loadAsset($event, 'fontFile')"
 					/></label>
 					<button v-if="look.fontFile" class="btn" type="button" @click="delete look.fontFile">
@@ -382,6 +419,11 @@ async function loadAsset(
 						<option v-for="font in profileFonts" :key="font">{{ font }}</option>
 					</select></label
 				>
+				<label class="flex flex-wrap items-center gap-2">
+					Размер шрифта {{ look.fontScale ?? 100 }}%
+					<input :value="look.fontScale ?? 100" type="range" min="80" max="140" step="5" @input="look.fontScale = ($event.target as HTMLInputElement).valueAsNumber" />
+				</label>
+				<button v-if="look.fontScale && look.fontScale !== 100" class="btn w-fit" type="button" @click="delete look.fontScale">Обычный размер</button>
 				<label>Акцент <input v-model="look.accent" type="color" /></label>
 				<div class="flex flex-wrap gap-2">
 					<label class="btn cursor-pointer">
@@ -389,11 +431,12 @@ async function loadAsset(
 						<input
 							class="sr-only"
 							type="file"
-							accept="image/png,image/jpeg,image/webp"
+							accept="image/png,image/jpeg,image/webp,.gif,.mp4,.webm"
+							:disabled="changingBackground"
 							@change="loadAsset($event, 'background')"
 						/>
 					</label>
-					<button v-if="look.background" class="btn" type="button" @click="delete look.background">
+					<button v-if="look.background || hasAnimatedBackground" class="btn" type="button" :disabled="changingBackground" @click="resetBackground">
 						Сбросить фон
 					</button>
 				</div>

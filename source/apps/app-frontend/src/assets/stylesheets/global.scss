@@ -490,3 +490,16 @@ html[data-voch-motion='off'] :is(*, *::before, *::after) {
 	transition-duration: 0s !important;
 	transition-delay: 0s !important;
 }
+
+#app .app-viewport:has(> .instance-motion-background) {
+	isolation: isolate;
+}
+
+#app .app-viewport[style*='--voch-instance-font-scale:'] {
+	font-size: calc(1rem * var(--voch-instance-font-scale));
+	@each $size, $length in (xs: .75rem, sm: .875rem, base: 1rem, lg: 1.125rem, xl: 1.25rem, '2xl': 1.5rem) {
+		.text-#{ $size } {
+			font-size: calc(#{ $length } * var(--voch-instance-font-scale));
+		}
+	}
+}
